@@ -55,6 +55,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
   <div class="top"><div class="brand">MY LEARNING SPACE · 30 DAYS</div><span class="tag">每天 10 分鐘</span></div>
   <h1>JavaScript 學習儀表板</h1>
   <p class="sub">從零開始，一天一小步。選一堂課，直接在這裡閱讀、練習與測驗。</p>
+  <p id="welcomeMessage"></p>
  </div>
 </header>
 <main class="wrap">
@@ -96,6 +97,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 </main>
 <footer>你的學習進度會儲存在目前瀏覽器中（localStorage）。換裝置或清除瀏覽資料時，進度不會自動同步。</footer>
 <script>
+const studentName = "Wafa";
 const lessons = [
 ["認識 JavaScript","知道 JavaScript 可以讓網頁有互動。","JavaScript 是讓網頁動起來的程式語言。今天先認識它，不用背複雜名詞。","console.log('Hello, JavaScript!');","JavaScript 主要可以幫網頁做什麼？",["讓網頁產生互動","只負責畫圖片","只能製作文件"],0,"JavaScript 可以處理按鈕、表單、互動與資料。"],
 ["console.log 顯示文字","讓程式把訊息顯示在 Console。","console.log 可以把文字或資料顯示在開發者工具的 Console。文字要放在引號裡。","console.log('你好！');","下面哪一個可以顯示文字？",["show('你好')","console.log('你好')","printText('你好')"],1,"console.log 是常見的訊息輸出方式。"],
@@ -162,6 +164,10 @@ function updateProgress(){
     `完成 ${Math.round(n / 30 * 100)}%，繼續加油！`;
 };
 }
+ function updateWelcome() {
+  document.getElementById("welcomeMessage").textContent =
+    "嗨，" + studentName + "！歡迎回來，今天也來學習 10 分鐘吧！";
+}
 function loadLesson(i,scroll=false){
  current=i;const l=lessons[i];
  document.getElementById('lessonTitle').textContent=`Day ${i+1}｜${l[0]}`;
@@ -195,7 +201,9 @@ document.getElementById('copyCode').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(text);document.getElementById('copyCode').textContent='已複製！';}
  catch(e){document.getElementById('copyCode').textContent='請手動選取程式碼複製';}
 });
-renderMap();loadLesson(2,false);
+updateWelcome();
+renderMap();
+loadLesson(2,false);
 </script>
 </body>
 </html>
