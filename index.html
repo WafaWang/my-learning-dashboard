@@ -154,7 +154,13 @@ function renderMap(){
 function updateProgress(){
  const n=completed.size;document.getElementById('doneCount').textContent=n;
  document.getElementById('progressBar').style.width=(n/30*100)+'%';
- document.getElementById('progressText').textContent=`完成 ${Math.round(n/30*100)}%，慢慢來就很好。`;
+ if (n >= 3) {
+  document.getElementById('progressText').textContent =
+    '太棒了！你已經完成 3 天以上的課程！';
+} else {
+  document.getElementById('progressText').textContent =
+    `完成 ${Math.round(n / 30 * 100)}%，繼續加油！`;
+};
 }
 function loadLesson(i,scroll=false){
  current=i;const l=lessons[i];
