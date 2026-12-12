@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f2">
+<title>JavaScript 30 天學習儀表板</title>
+<style>
+:root{--bg:#f6f7f2;--paper:#fff;--ink:#26332d;--muted:#77827a;--green:#557b62;--green2:#e8f0e9;--line:#e5e9e2;--gold:#d7a84b;--shadow:0 12px 35px rgba(35,55,40,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.65}
+header{padding:34px 20px 22px;background:linear-gradient(135deg,#edf3eb,#f8f8f2)}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:13px;letter-spacing:.14em;color:var(--green);font-weight:700}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:18px 0 8px;font-weight:750}
+.sub{color:var(--muted);margin:0}
+main{padding:24px 0 60px}
+.stats{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin-bottom:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}
+.stat-label{font-size:13px;color:var(--muted)}.big{font-size:28px;font-weight:750;margin:3px 0}
+.progress{height:9px;background:#edf0eb;border-radius:99px;overflow:hidden;margin:12px 0 6px}.bar{height:100%;width:0;background:var(--green);transition:width .3s}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 14px}.section-head h2{margin:0;font-size:21px}.section-head p{margin:0;color:var(--muted);font-size:13px}
+.phase{margin:14px 0 18px}.phase-title{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:17px}.phase-desc{color:var(--muted);font-size:13px;margin:0 0 12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
+.lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lesson{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;text-align:left;cursor:pointer;color:inherit;transition:.18s;min-height:100px}
+.lesson:hover{transform:translateY(-2px);border-color:#a8bba9;box-shadow:var(--shadow)}
+.lesson.active{border-color:var(--green);background:#f0f5ef}.lesson.done{background:#f5f8f4}
+.lesson-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.lesson strong{display:block;margin-top:8px;font-size:15px}.lesson small{display:block;color:var(--muted);margin-top:3px}
+.tag{font-size:11px;color:var(--green);background:var(--green2);border-radius:99px;padding:3px 8px}
+.practice{margin-top:28px;scroll-margin-top:18px}.practice h2{margin:0 0 4px}.practice-intro{color:var(--muted);margin:0 0 18px;font-size:14px}
+.lesson-content{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+.panel h3{font-size:16px;margin:0 0 10px}.panel p{margin:8px 0}
+pre{background:#202b26;color:#eaf1eb;border-radius:12px;padding:15px;overflow:auto;font-size:14px;line-height:1.7;position:relative}
+.copy{border:1px solid #dce4dc;background:#f8faf7;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+.inline-note{font-size:13px;color:var(--muted)}
+.quiz{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.choices{display:grid;gap:8px;margin:12px 0}
+.choice{padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#fff;text-align:left;color:var(--ink)}
+.choice.selected{border-color:var(--green);background:var(--green2)}
+button.primary{background:var(--green);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:650}
+button:focus-visible,.lesson:focus-visible,.choice:focus-visible{outline:3px solid #b8cdb9;outline-offset:2px}
+.feedback{font-size:14px;margin-top:10px;min-height:24px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.secondary{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;color:var(--ink)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stats .card:first-child{grid-column:1/-1}.lessons{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-content{grid-template-columns:1fr}}
+@media(max-width:420px){.lessons{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><div class="brand">MY LEARNING SPACE · 30 DAYS</div><span class="tag">每天 10 分鐘</span></div>
+  <h1>JavaScript 學習儀表板</h1>
+  <p class="sub">從零開始，一天一小步。選一堂課，直接在這裡閱讀、練習與測驗。</p>
+ </div>
+</header>
+<main class="wrap">
+ <section class="stats" aria-label="學習統計">
+  <div class="card">
+   <div class="stat-label">我的學習進度</div><div class="big"><span id="doneCount">0</span> / 30 天</div>
+   <div class="progress"><div class="bar" id="progressBar"></div></div>
+   <div class="stat-label" id="progressText">完成 0%，慢慢來就很好。</div>
+  </div>
+  <div class="card"><div class="stat-label">每日目標</div><div class="big">10 分鐘</div><div class="stat-label">短時間、持續練習</div></div>
+  <div class="card"><div class="stat-label">課程階段</div><div class="big">4 階段</div><div class="stat-label">基礎到網頁實作</div></div>
+ </section>
+
+ <div class="section-head"><div><h2>課程地圖</h2><p>點選課程卡片，載入下方練習內容。</p></div></div>
+ <div id="courseMap"></div>
+
+ <section class="practice" id="practice">
+  <div class="section-head"><div><h2 id="lessonTitle">Day 1｜認識 JavaScript</h2><p id="lessonSubtitle">先認識我們要學習的工具。</p></div><span class="tag" id="lessonDuration">約 10 分鐘</span></div>
+  <div class="lesson-content">
+   <div class="panel">
+    <h3>📖 今天學什麼？</h3><div id="lessonBody"></div>
+    <h3 style="margin-top:20px">💻 試著執行</h3>
+    <pre><code id="lessonCode"></code></pre>
+    <button class="copy" id="copyCode">複製程式碼</button>
+    <p class="inline-note">可以把程式碼複製到 Chrome Console 練習；也可以先直接閱讀。</p>
+   </div>
+   <div class="panel">
+    <h3>🧩 小測驗</h3><p id="quizQuestion"></p>
+    <div class="choices" id="quizChoices"></div>
+    <button class="primary" id="checkAnswer">確認答案</button>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="actions">
+     <button class="secondary" id="markDone">✓ 標記完成</button>
+     <button class="secondary" id="nextLesson">下一堂 →</button>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+<footer>你的學習進度會儲存在目前瀏覽器中（localStorage）。換裝置或清除瀏覽資料時，進度不會自動同步。</footer>
+<script>
+const lessons = [
+["認識 JavaScript","知道 JavaScript 可以讓網頁有互動。","JavaScript 是讓網頁動起來的程式語言。今天先認識它，不用背複雜名詞。","console.log('Hello, JavaScript!');","JavaScript 主要可以幫網頁做什麼？",["讓網頁產生互動","只負責畫圖片","只能製作文件"],0,"JavaScript 可以處理按鈕、表單、互動與資料。"],
+["console.log 顯示文字","讓程式把訊息顯示在 Console。","console.log 可以把文字或資料顯示在開發者工具的 Console。文字要放在引號裡。","console.log('你好！');","下面哪一個可以顯示文字？",["show('你好')","console.log('你好')","printText('你好')"],1,"console.log 是常見的訊息輸出方式。"],
+["let 建立變數","用一個名稱保存資料。","let 就像一個可以更換內容的盒子。name 是盒子名稱，等號把右邊資料指定給它。","let name = 'Wafa';\nname","執行 let myAge = 25; 再輸入 myAge，結果是？",["myAge","25","undefined"],1,"myAge 裡存放數字 25。"],
+["文字與數字","分辨文字和數字資料。","文字通常用單引號或雙引號包住；數字不需要引號。兩者用途不同。","let city = 'Taipei';\nlet age = 25;","哪一個是數字資料？",["'25'","25","'二十五'"],1,"25 是數字；'25' 是文字。"],
+["四則運算","用 JavaScript 做基本計算。","加法 +、減法 -、乘法 *、除法 /。可以直接在 Console 輸入算式。","5 + 2\n10 - 3\n4 * 2\n8 / 2","JavaScript 的乘號要用哪個符號？",["+","x","*"],2,"星號 * 代表乘法。"],
+["true / false","認識布林值：真與假。","true 代表是，false 代表不是。它們常用來做條件判斷。","let isStudent = true;\nisStudent","哪一個是 JavaScript 的布林值？",["'true'","true","yes"],1,"true 不加引號才是布林值。"],
+["第一週複習","複習變數、文字、數字和運算。","試著建立一個名字變數和年齡變數，再用 Console 查看它們。","let myName = 'Wafa';\nlet myAge = 25;\nmyName\nmyAge","建立變數通常會使用哪個關鍵字？",["let","hello","console"],0,"let 可以宣告變數。"],
+["if / else","讓程式依條件選擇不同做法。","if 是「如果」，else 是「否則」。條件成立時執行 if 的內容，不成立就執行 else。","let score = 80;\nif (score >= 60) {\n  console.log('及格');\n} else {\n  console.log('再努力');\n}","if 的中文意思最接近？",["重複","如果","結束"],1,"if 表示如果條件成立。"],
+["比較大小","使用比較符號判斷數字。","> 大於、< 小於、>= 大於或等於、<= 小於或等於、=== 完全相等。","10 > 5\n3 < 1\n5 === 5","10 > 5 的結果是？",["true","false","10"],0,"10 確實大於 5，所以結果是 true。"],
+["&& 與 ||","組合兩個條件。","&& 是「而且」，兩邊都要成立；|| 是「或者」，只要其中一邊成立即可。","let age = 20;\nage >= 18 && age <= 65","&& 代表什麼？",["或者","而且","不等於"],1,"&& 表示兩個條件都要成立。"],
+["輸入資料","認識 prompt 輸入視窗。","prompt 可以跳出輸入視窗，讓使用者輸入資料。它取得的內容通常是文字。","let userName = prompt('請輸入名字');\nconsole.log(userName);","prompt 的用途是？",["顯示輸入視窗","計算加法","改變文字顏色"],0,"prompt 讓使用者輸入資料。"],
+["成績判斷","把條件判斷用在成績上。","把 if / else 和比較大小合在一起，就能依分數顯示不同結果。","let score = 75;\nif (score >= 60) {\n  console.log('及格');\n}","分數 75 是否符合 score >= 60？",["符合","不符合","無法判斷"],0,"75 大於 60，條件成立。"],
+["條件綜合練習","練習多個條件與判斷。","可以使用 else if 檢查多種情況，例如高分、及格和不及格。","let score = 90;\nif (score >= 90) {\n  console.log('優秀');\n} else if (score >= 60) {\n  console.log('及格');\n} else {\n  console.log('加油');\n}","else if 用來做什麼？",["增加另一個條件","建立變數","顯示圖片"],0,"else if 可以繼續檢查其他條件。"],
+["第二週複習","複習條件與邏輯判斷。","試著用自己的年齡設定條件，讓程式判斷是否已成年。","let age = 20;\nif (age >= 18) {\n  console.log('成年');\n} else {\n  console.log('未成年');\n}","條件判斷常使用哪個關鍵字？",["if","let","array"],0,"if 是條件判斷的起點。"],
+["function 函式","把一段程式整理成可重複使用的功能。","function 是函式。你可以替一段工作取名字，需要時再呼叫它。","function sayHello() {\n  console.log('你好！');\n}\nsayHello();","如何執行 sayHello 函式？",["run sayHello","sayHello()","function"],1,"函式名稱後加括號即可呼叫。"],
+["函式參數","把資料交給函式使用。","參數像是函式的小入口，可以把不同資料傳進去，讓同一個函式處理不同內容。","function greet(name) {\n  console.log('你好，' + name);\n}\ngreet('Wafa');","name 在 greet(name) 中是什麼？",["參數","網頁標題","運算符號"],0,"name 是函式接收資料的參數。"],
+["return 回傳結果","讓函式把計算結果交回來。","return 會把結果回傳給呼叫函式的地方。它和 console.log 顯示訊息不一樣。","function add(a, b) {\n  return a + b;\n}\nadd(2, 3)","add(2, 3) 會回傳多少？",["23","5","undefined"],1,"2 + 3 的結果是 5。"],
+["array 陣列","用一個變數保存多筆資料。","陣列可以把多個資料放在同一個清單裡，使用中括號 []。","let fruits = ['蘋果', '香蕉', '芭樂'];","陣列使用哪一種括號？",["()","{}","[]"],2,"陣列使用中括號 []。"],
+["讀取陣列","依照位置取得陣列中的資料。","陣列位置從 0 開始。第一筆資料的位置是 0，第二筆是 1。","let fruits = ['蘋果', '香蕉', '芭樂'];\nfruits[0]","fruits[0] 會取得哪一筆？",["蘋果","香蕉","芭樂"],0,"索引 0 是第一筆資料。"],
+["for 迴圈","讓程式重複執行工作。","for 可以依設定重複執行程式，適合處理清單或重複任務。","for (let i = 0; i < 3; i++) {\n  console.log(i);\n}","上面的迴圈會顯示哪些數字？",["1、2、3","0、1、2","0、1、2、3"],1,"i 從 0 開始，直到小於 3。"],
+["第三週複習","複習函式、陣列與迴圈。","用陣列保存喜歡的水果，再用 for 迴圈逐筆顯示。","let fruits = ['蘋果', '香蕉'];\nfor (let i = 0; i < fruits.length; i++) {\n  console.log(fruits[i]);\n}","陣列的第一個位置是？",["0","1","-1"],0,"JavaScript 陣列從索引 0 開始。"],
+["HTML + JavaScript","認識網頁結構與程式如何合作。","HTML 負責網頁內容與結構，JavaScript 負責互動行為。兩者可以一起讓網頁動起來。","<button onclick=\"alert('你好！')\">點我</button>","HTML 通常負責什麼？",["網頁結構","只做計算","儲存密碼"],0,"HTML 用來建立網頁內容與結構。"],
+["按鈕事件","讓使用者點擊按鈕時執行動作。","事件代表發生了某件事，例如點擊按鈕。JavaScript 可以在事件發生時執行程式。","document.querySelector('button').addEventListener('click', function() {\n  alert('你點到按鈕了！');\n});","click 事件代表？",["滑鼠點擊","頁面列印","資料儲存"],0,"click 就是點擊事件。"],
+["修改網頁文字","用 JavaScript 更改頁面內容。","document.querySelector 可以找到網頁元素；textContent 可以更改元素裡的文字。","document.querySelector('h1').textContent = '你好！';","textContent 可以做什麼？",["更改文字內容","播放音樂","連接網路"],0,"textContent 可以讀取或設定文字內容。"],
+["輸入框","取得使用者在輸入框填寫的內容。","input 是輸入欄位。value 可以讀取使用者輸入的值。","const name = document.querySelector('input').value;\nconsole.log(name);","value 通常用來取得什麼？",["輸入框的值","按鈕顏色","網頁網址"],0,"value 可以取得輸入欄位中的內容。"],
+["顯示計算結果","把計算後的結果放到網頁上。","先取得輸入資料，再計算，最後把結果顯示在指定的 HTML 元素中。","const result = 2 + 3;\ndocument.querySelector('#result').textContent = result;","要把結果顯示到網頁文字中，可用？",["textContent","prompt","for"],0,"textContent 可以更新網頁文字。"],
+["製作計算機","整合輸入、運算與顯示結果。","計算機會用到輸入框、按鈕事件、數字轉換與結果顯示。這是把前面知識串起來的小作品。","const a = Number('12');\nconst b = Number('3');\nconsole.log(a + b);","Number('12') 的用途是？",["把文字轉成數字","把數字變成圖片","刪除資料"],0,"Number 可以將可轉換的文字轉成數字。"],
+["待辦清單","建立可以新增項目的簡單清單。","待辦清單會練習輸入文字、按鈕事件、建立元素，以及把元素放進網頁。","const item = document.createElement('li');\nitem.textContent = '完成今天的練習';\ndocument.querySelector('ul').append(item);","createElement 的用途是？",["建立 HTML 元素","刪除瀏覽器","計算數字"],0,"createElement 可以建立新的網頁元素。"],
+["綜合練習","把前面學過的概念串在一起。","試著自己規劃一個小功能：需要哪些資料？使用者會做什麼？結果要顯示在哪裡？","const tasks = ['學習 let', '練習 if'];\ntasks.forEach(function(task) {\n  console.log(task);\n});","forEach 常用來做什麼？",["逐一處理陣列項目","建立瀏覽器","改變螢幕亮度"],0,"forEach 可以逐一處理陣列中的項目。"],
+["完成第一個小作品","整理成果，完成自己的 JavaScript 小作品。","恭喜你走到最後一天！選一個生活中用得到的小功能，試著自己完成，再逐步改善它。","const message = '我完成 30 天 JavaScript 入門！';\nconsole.log(message);","完成作品最重要的下一步是？",["測試並持續改善","永遠不再修改","刪除所有程式"],0,"測試、修正與改善是寫程式的重要過程。"]
+];
+const phases=[
+["第一階段｜JavaScript 基礎","認識程式、變數、資料與運算",0,7],
+["第二階段｜邏輯判斷","讓電腦學會思考與判斷",7,7],
+["第三階段｜函式與陣列","整理資料與重複使用程式",14,7],
+["第四階段｜網頁實作","讓網頁按鈕真正動起來",21,9]
+];
+let current=2, selected=null;
+let completed=new Set(JSON.parse(localStorage.getItem('js30_completed')||'[]'));
+function renderMap(){
+ const map=document.getElementById('courseMap');map.innerHTML='';
+ phases.forEach(([title,desc,start,count])=>{
+  const section=document.createElement('section');section.className='phase';
+  section.innerHTML=`<h3 class="phase-title"><span class="dot"></span>${title}</h3><p class="phase-desc">${desc}</p>`;
+  const grid=document.createElement('div');grid.className='lessons';
+  for(let i=start;i<start+count;i++){
+   const b=document.createElement('button');b.className='lesson'+(i===current?' active':'')+(completed.has(i)?' done':'');
+   b.innerHTML=`<div class="lesson-top"><span>DAY ${i+1}</span><span>${completed.has(i)?'✓ 已完成':'約 10 分鐘'}</span></div><strong>${lessons[i][0]}</strong><small>${i===current?'目前選取的課程':'點擊開始練習'}</small>`;
+   b.addEventListener('click',()=>loadLesson(i,true));grid.appendChild(b);
+  }
+  section.appendChild(grid);map.appendChild(section);
+ });
+ updateProgress();
+}
+function updateProgress(){
+ const n=completed.size;document.getElementById('doneCount').textContent=n;
+ document.getElementById('progressBar').style.width=(n/30*100)+'%';
+ document.getElementById('progressText').textContent=`完成 ${Math.round(n/30*100)}%，慢慢來就很好。`;
+}
+function loadLesson(i,scroll=false){
+ current=i;const l=lessons[i];
+ document.getElementById('lessonTitle').textContent=`Day ${i+1}｜${l[0]}`;
+ document.getElementById('lessonSubtitle').textContent=l[1];
+ document.getElementById('lessonBody').textContent=l[2];
+ document.getElementById('lessonCode').textContent=l[3];
+ document.getElementById('quizQuestion').textContent=l[4];
+ const choices=document.getElementById('quizChoices');choices.innerHTML='';selected=null;
+ l[5].forEach((choice,index)=>{const b=document.createElement('button');b.className='choice';b.textContent=String.fromCharCode(65+index)+'. '+choice;b.addEventListener('click',()=>{selected=index;[...choices.children].forEach(x=>x.classList.remove('selected'));b.classList.add('selected');document.getElementById('feedback').textContent='';});choices.appendChild(b);});
+ document.getElementById('feedback').textContent='';
+ document.getElementById('markDone').textContent=completed.has(i)?'✓ 已完成（取消完成）':'✓ 標記完成';
+ document.getElementById('nextLesson').disabled=i===29;
+ renderMap();
+ if(scroll)document.getElementById('practice').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('checkAnswer').addEventListener('click',()=>{
+ const f=document.getElementById('feedback');
+ if(selected===null){f.textContent='請先選一個答案喔！';return;}
+ const l=lessons[current];
+ if(selected===l[6]){f.textContent='答對了！'+l[7];f.style.color='#3e7650';}
+ else{f.textContent='再試一次！提示：'+l[7];f.style.color='#9b6b27';}
+});
+document.getElementById('markDone').addEventListener('click',()=>{
+ if(completed.has(current))completed.delete(current);else completed.add(current);
+ localStorage.setItem('js30_completed',JSON.stringify([...completed]));renderMap();
+ document.getElementById('markDone').textContent=completed.has(current)?'✓ 已完成（取消完成）':'✓ 標記完成';
+});
+document.getElementById('nextLesson').addEventListener('click',()=>{if(current<29)loadLesson(current+1,true);});
+document.getElementById('copyCode').addEventListener('click',async()=>{
+ const text=document.getElementById('lessonCode').textContent;
+ try{await navigator.clipboard.writeText(text);document.getElementById('copyCode').textContent='已複製！';}
+ catch(e){document.getElementById('copyCode').textContent='請手動選取程式碼複製';}
+});
+renderMap();loadLesson(2,false);
+</script>
+</body>
+</html>
