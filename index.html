@@ -47,6 +47,21 @@ button:focus-visible,.lesson:focus-visible,.choice:focus-visible{outline:3px sol
 footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 @media(max-width:760px){.stats{grid-template-columns:1fr 1fr}.stats .card:first-child{grid-column:1/-1}.lessons{grid-template-columns:repeat(2,minmax(0,1fr))}.lesson-content{grid-template-columns:1fr}}
 @media(max-width:420px){.lessons{grid-template-columns:1fr}.card{padding:16px}}
+
+.notes-section{margin-top:34px;scroll-margin-top:18px}
+.notes-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:13px;font-weight:650;color:var(--ink)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;background:#fff;color:var(--ink)}
+.field textarea{min-height:92px;resize:vertical}
+.note-item{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:#fff}
+.note-item h4{margin:0 0 5px;font-size:15px}
+.note-meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.note-content{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.note-delete{border:1px solid #ead9d5;background:#fff8f6;color:#8c5145;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px}
+.notes-empty{color:var(--muted);font-size:14px;padding:12px 0}
+@media(max-width:760px){.notes-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -94,6 +109,30 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
    </div>
   </div>
  </section>
+
+ <section class="notes-section" id="learningNotes">
+  <div class="section-head"><div><h2>📝 我的學習筆記</h2><p>先把練習記錄在這個瀏覽器，之後再學習自動同步 Notion。</p></div></div>
+  <div class="notes-grid">
+   <div class="panel">
+    <h3>新增一筆學習紀錄</h3>
+    <form id="noteForm">
+     <div class="field"><label for="noteSubject">練習科目</label><select id="noteSubject" required><option value="JavaScript">JavaScript</option><option value="SQL">SQL</option><option value="LeetCode">LeetCode</option></select></div>
+     <div class="field"><label for="noteTopic">今天練習的主題／題目</label><input id="noteTopic" type="text" placeholder="例如：SQL 的 GROUP BY" required></div>
+     <div class="field"><label for="noteQuestion">題目或練習內容</label><textarea id="noteQuestion" placeholder="貼上題目或簡單描述今天做了什麼"></textarea></div>
+     <div class="field"><label for="noteAnswer">我的作答／程式碼</label><textarea id="noteAnswer" placeholder="記錄自己的答案或程式碼"></textarea></div>
+     <div class="field"><label for="noteMistake">錯誤原因／卡住的地方</label><textarea id="noteMistake" placeholder="例如：不清楚 WHERE 和 HAVING 的差別"></textarea></div>
+     <div class="field"><label for="noteReflection">今天學會了什麼</label><textarea id="noteReflection" placeholder="用自己的話寫下今天學到的觀念"></textarea></div>
+     <button class="primary" type="submit">儲存學習筆記</button>
+     <p class="inline-note" id="noteStatus" aria-live="polite">目前只儲存在這個瀏覽器，尚未同步 Notion。</p>
+    </form>
+   </div>
+   <div class="panel">
+    <h3>我的練習紀錄</h3>
+    <div id="noteList"><p class="notes-empty">目前還沒有筆記，完成左邊表單後就會顯示在這裡。</p></div>
+   </div>
+  </div>
+ </section>
+
 </main>
 <footer>你的學習進度會儲存在目前瀏覽器中（localStorage）。換裝置或清除瀏覽資料時，進度不會自動同步。</footer>
 <script>
@@ -201,9 +240,80 @@ document.getElementById('copyCode').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(text);document.getElementById('copyCode').textContent='已複製！';}
  catch(e){document.getElementById('copyCode').textContent='請手動選取程式碼複製';}
 });
+
+// ===== 學習筆記功能：先儲存在目前瀏覽器 =====
+const NOTE_STORAGE_KEY = 'my_learning_notes';
+let learningNotes = JSON.parse(localStorage.getItem(NOTE_STORAGE_KEY) || '[]');
+
+function renderNotes() {
+ const list = document.getElementById('noteList');
+ list.innerHTML = '';
+ if (learningNotes.length === 0) {
+  list.innerHTML = '<p class="notes-empty">目前還沒有筆記，完成左邊表單後就會顯示在這裡。</p>';
+  return;
+ }
+ learningNotes.forEach(note => {
+  const article = document.createElement('article');
+  article.className = 'note-item';
+  const title = document.createElement('h4');
+  title.textContent = note.topic;
+  const meta = document.createElement('div');
+  meta.className = 'note-meta';
+  meta.textContent = note.subject + ' · ' + note.date;
+  article.append(title, meta);
+  const fields = [
+   ['題目／練習內容', note.question],
+   ['我的作答／程式碼', note.answer],
+   ['錯誤原因', note.mistake],
+   ['學習心得', note.reflection]
+  ];
+  fields.forEach(([label, value]) => {
+   if (!value) return;
+   const paragraph = document.createElement('p');
+   paragraph.className = 'note-content';
+   paragraph.textContent = label + '：' + value;
+   article.appendChild(paragraph);
+  });
+  const removeButton = document.createElement('button');
+  removeButton.className = 'note-delete';
+  removeButton.type = 'button';
+  removeButton.textContent = '刪除這筆筆記';
+  removeButton.addEventListener('click', () => deleteNote(note.id));
+  article.appendChild(removeButton);
+  list.appendChild(article);
+ });
+}
+
+function deleteNote(noteId) {
+ learningNotes = learningNotes.filter(note => note.id !== noteId);
+ localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(learningNotes));
+ renderNotes();
+}
+
+document.getElementById('noteForm').addEventListener('submit', event => {
+ event.preventDefault();
+ const newNote = {
+  id: Date.now(),
+  date: new Date().toLocaleString('zh-TW'),
+  subject: document.getElementById('noteSubject').value,
+  topic: document.getElementById('noteTopic').value.trim(),
+  question: document.getElementById('noteQuestion').value.trim(),
+  answer: document.getElementById('noteAnswer').value.trim(),
+  mistake: document.getElementById('noteMistake').value.trim(),
+  reflection: document.getElementById('noteReflection').value.trim()
+ };
+ if (!newNote.topic) return;
+ learningNotes.unshift(newNote);
+ localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(learningNotes));
+ document.getElementById('noteForm').reset();
+ document.getElementById('noteStatus').textContent = '已儲存！目前存在這個瀏覽器，還沒有同步到 Notion。';
+ renderNotes();
+});
+
 updateWelcome();
 renderMap();
 loadLesson(2,false);
+renderNotes();
 </script>
 </body>
 </html>
