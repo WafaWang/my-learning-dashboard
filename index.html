@@ -245,44 +245,66 @@ document.getElementById('copyCode').addEventListener('click',async()=>{
 const NOTE_STORAGE_KEY = 'my_learning_notes';
 let learningNotes = JSON.parse(localStorage.getItem(NOTE_STORAGE_KEY) || '[]');
 
+
 function renderNotes() {
  const list = document.getElementById('noteList');
  list.innerHTML = '';
+
  if (learningNotes.length === 0) {
   list.innerHTML = '<p class="notes-empty">目前還沒有筆記，完成左邊表單後就會顯示在這裡。</p>';
   return;
  }
+
  learningNotes.forEach(note => {
   const article = document.createElement('article');
   article.className = 'note-item';
+
   const title = document.createElement('h4');
   title.textContent = note.topic;
+
   const meta = document.createElement('div');
   meta.className = 'note-meta';
   meta.textContent = note.subject + ' · ' + note.date;
+
   article.append(title, meta);
+
   const fields = [
    ['題目／練習內容', note.question],
    ['我的作答／程式碼', note.answer],
    ['錯誤原因', note.mistake],
    ['學習心得', note.reflection]
   ];
+
   fields.forEach(([label, value]) => {
    if (!value) return;
+
    const paragraph = document.createElement('p');
    paragraph.className = 'note-content';
    paragraph.textContent = label + '：' + value;
    article.appendChild(paragraph);
   });
+
+  // 修改按鈕
+  const editButton = document.createElement('button');
+  editButton.type = 'button';
+  editButton.textContent = '修改心得';
+  editButton.addEventListener('click', () => updateNote(note.id));
+  article.appendChild(editButton);
+
+  // 刪除按鈕
   const removeButton = document.createElement('button');
   removeButton.className = 'note-delete';
   removeButton.type = 'button';
   removeButton.textContent = '刪除這筆筆記';
   removeButton.addEventListener('click', () => deleteNote(note.id));
   article.appendChild(removeButton);
+
   list.appendChild(article);
  });
+
 }
+ 
+
 
 function deleteNote(noteId) {
  learningNotes = learningNotes.filter(note => note.id !== noteId);
