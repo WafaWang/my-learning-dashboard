@@ -287,7 +287,7 @@ function renderNotes() {
   // 修改按鈕
   const editButton = document.createElement('button');
   editButton.type = 'button';
-  editButton.textContent = '修改心得';
+  editButton.textContent = '編輯整筆筆記';
   editButton.addEventListener('click', () => updateNote(note.id));
   article.appendChild(editButton);
 
@@ -304,29 +304,46 @@ function renderNotes() {
 
 }
  
+
 function updateNote(noteId) {
  const note = learningNotes.find(item => item.id === noteId);
 
  if (!note) return;
 
- const newReflection = prompt(
-  '請輸入新的學習心得：',
-  note.reflection || ''
- );
+ const newTopic = prompt('修改筆記標題：', note.topic);
+ if (newTopic === null) return;
 
+ const newQuestion = prompt('修改題目／練習內容：', note.question || '');
+ if (newQuestion === null) return;
+
+ const newAnswer = prompt('修改我的作答／程式碼：', note.answer || '');
+ if (newAnswer === null) return;
+
+ const newMistake = prompt('修改錯誤原因：', note.mistake || '');
+ if (newMistake === null) return;
+
+ const newReflection = prompt('修改學習心得：', note.reflection || '');
  if (newReflection === null) return;
 
+ // 更新整筆筆記
+ note.topic = newTopic;
+ note.question = newQuestion;
+ note.answer = newAnswer;
+ note.mistake = newMistake;
  note.reflection = newReflection;
 
+ // 儲存更新後的資料
  localStorage.setItem(
   NOTE_STORAGE_KEY,
   JSON.stringify(learningNotes)
  );
 
+ // 重新顯示筆記
  renderNotes();
 
- alert('筆記修改成功！');
+ alert('整筆筆記修改成功！');
 }
+
 
 
 function deleteNote(noteId) {
