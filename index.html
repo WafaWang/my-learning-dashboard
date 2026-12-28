@@ -304,6 +304,29 @@ function renderNotes() {
 
 }
  
+function updateNote(noteId) {
+ const note = learningNotes.find(item => item.id === noteId);
+
+ if (!note) return;
+
+ const newReflection = prompt(
+  '請輸入新的學習心得：',
+  note.reflection || ''
+ );
+
+ if (newReflection === null) return;
+
+ note.reflection = newReflection;
+
+ localStorage.setItem(
+  NOTE_STORAGE_KEY,
+  JSON.stringify(learningNotes)
+ );
+
+ renderNotes();
+
+ alert('筆記修改成功！');
+}
 
 
 function deleteNote(noteId) {
