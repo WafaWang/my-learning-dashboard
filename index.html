@@ -61,7 +61,56 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 .note-delete{border:1px solid #ead9d5;background:#fff8f6;color:#8c5145;border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:12px}
 .notes-empty{color:var(--muted);font-size:14px;padding:12px 0}
 @media(max-width:760px){.notes-grid{grid-template-columns:1fr}}
+/* 編輯視窗背景 */
+#editModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 9999;
+}
 
+/* 隱藏視窗時不要顯示 */
+#editModal[hidden] {
+  display: none !important;
+}
+
+/* 編輯視窗本體 */
+.modal-content {
+  background: white;
+  width: 100%;
+  max-width: 750px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px;
+  border-radius: 12px;
+}
+
+/* 輸入欄位 */
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 8px 0 18px;
+  font-size: 16px;
+}
+
+/* 多行輸入框 */
+.modal-content textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+/* 按鈕區域 */
+.modal-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 15px;
+}
 </style>
 </head>
 <body>
