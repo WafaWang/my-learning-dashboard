@@ -377,5 +377,40 @@ renderMap();
 loadLesson(2,false);
 renderNotes();
 </script>
+ 
+<!-- 學習筆記編輯視窗 -->
+<div id="editModal" hidden>
+  <div class="modal-content">
+
+    <h2>編輯學習筆記</h2>
+
+    <label for="editTopic">筆記標題</label>
+    <input id="editTopic" type="text">
+
+    <label for="editQuestion">題目／練習內容</label>
+    <textarea id="editQuestion"></textarea>
+
+    <label for="editAnswer">我的作答／程式碼</label>
+    <textarea id="editAnswer"></textarea>
+
+    <label for="editMistake">錯誤原因</label>
+    <textarea id="editMistake"></textarea>
+
+    <label for="editReflection">學習心得</label>
+    <textarea id="editReflection"></textarea>
+
+    <div class="modal-buttons">
+      <button id="saveEditButton" type="button">
+        儲存修改
+      </button>
+
+      <button id="cancelEditButton" type="button">
+        取消
+      </button>
+    </div>
+
+  </div>
+</div>
+
 </body>
 </html>
