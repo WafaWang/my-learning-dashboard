@@ -475,6 +475,48 @@ renderNotes();
 
   </div>
 </div>
+<script>
+// 按下「儲存修改」
+document.getElementById('saveEditButton')
+  .addEventListener('click', function() {
 
+    const note = learningNotes.find(
+      item => item.id === editingNoteId
+    );
+
+    if (!note) return;
+
+    // 取得五個欄位的新內容
+    note.topic = document.getElementById('editTopic').value;
+    note.question = document.getElementById('editQuestion').value;
+    note.answer = document.getElementById('editAnswer').value;
+    note.mistake = document.getElementById('editMistake').value;
+    note.reflection = document.getElementById('editReflection').value;
+
+    // 儲存到 localStorage
+    localStorage.setItem(
+      NOTE_STORAGE_KEY,
+      JSON.stringify(learningNotes)
+    );
+
+    // 重新顯示筆記
+    renderNotes();
+
+    // 關閉視窗
+    document.getElementById('editModal').hidden = true;
+    editingNoteId = null;
+
+    alert('筆記修改成功！');
+});
+
+// 按下「取消」
+document.getElementById('cancelEditButton')
+  .addEventListener('click', function() {
+
+    document.getElementById('editModal').hidden = true;
+    editingNoteId = null;
+
+});
+</script>
 </body>
 </html>
