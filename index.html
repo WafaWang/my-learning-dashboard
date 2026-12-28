@@ -226,6 +226,7 @@ const phases=[
 ];
 let current=2, selected=null;
 let completed=new Set(JSON.parse(localStorage.getItem('js30_completed')||'[]'));
+let editingNoteId = null;
 function renderMap(){
  const map=document.getElementById('courseMap');map.innerHTML='';
  phases.forEach(([title,desc,start,count])=>{
@@ -337,7 +338,7 @@ function renderNotes() {
   const editButton = document.createElement('button');
   editButton.type = 'button';
   editButton.textContent = '編輯整筆筆記';
-  editButton.addEventListener('click', () => updateNote(note.id));
+  editButton.addEventListener('click', () => openEditModal(note.id));
   article.appendChild(editButton);
 
   // 刪除按鈕
@@ -393,7 +394,21 @@ function updateNote(noteId) {
  alert('整筆筆記修改成功！');
 }
 
+function openEditModal(noteId) {
+  const note = learningNotes.find(item => item.id === noteId);
 
+  if (!note) return;
+
+  editingNoteId = noteId;
+
+  document.getElementById('editTopic').value = note.topic;
+  document.getElementById('editQuestion').value = note.question || '';
+  document.getElementById('editAnswer').value = note.answer || '';
+  document.getElementById('editMistake').value = note.mistake || '';
+  document.getElementById('editReflection').value = note.reflection || '';
+
+  document.getElementById('editModal').hidden = false;
+}
 
 function deleteNote(noteId) {
  learningNotes = learningNotes.filter(note => note.id !== noteId);
